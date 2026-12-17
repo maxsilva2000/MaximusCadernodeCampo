@@ -397,10 +397,32 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+/* se o aplicativo não abrir em 20 segundos, mostra o motivo em vez de ficar parado */
+(function(){
+  var erros = [];
+  function anota(m){ if(m && erros.length < 4 && erros.indexOf(m) < 0) erros.push(String(m).slice(0,160)); }
+  window.addEventListener("error", function(e){ anota(e.message || (e.target && (e.target.src || e.target.href) ? "não carregou: " + (e.target.src || e.target.href) : "")); }, true);
+  window.addEventListener("unhandledrejection", function(e){ anota(e.reason && (e.reason.code || e.reason.message) || ""); });
+  setTimeout(function(){
+    if(!(document.getElementById("splash"))) return;
+    var ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []), d = document.createElement("div");
+    d.style.cssText = "overflow-wrap:anywhere;position:fixed;left:14px;right:14px;bottom:24px;z-index:9999;background:#fff;color:#1b1b1b;border-radius:16px;padding:18px;font:15px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+    var b = document.createElement("b"); b.textContent = "O aplicativo está demorando para abrir."; d.appendChild(b);
+    var p = document.createElement("div"); p.style.margin = "6px 0 12px";
+    p.textContent = ios[1] && (+ios[1] < 15 || (+ios[1] === 15 && +ios[2] < 4)) ? "Este aparelho usa o iOS " + ios[1] + "." + ios[2] + ". Atualize para o iOS 15.4 ou mais novo em Ajustes, Geral, Atualização de Software."
+      : "Confira a internet e tente de novo. Se continuar, mande um print desta tela. " + (erros.length ? "Detalhe: " + erros.join(" | ") : "Sem detalhe.") ;
+    d.appendChild(p);
+    var r = document.createElement("button"); r.textContent = "Tentar de novo"; r.style.cssText = "border:0;border-radius:10px;background:#17543F;color:#fff;font:600 15px system-ui,sans-serif;padding:12px 18px"; r.onclick = function(){ location.reload(); }; d.appendChild(r);
+    document.body.appendChild(d);
+    var t = setInterval(function(){ if(!(document.getElementById("splash"))){ d.remove(); clearInterval(t); } }, 1000);
+  }, 20000);
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import { initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 
 /* ============ generic helpers ============ */
 if(typeof pdfjsLib !== 'undefined'){
@@ -411,7 +433,7 @@ const pad2 = n => String(n).padStart(2,'0');
 const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwNCIgZmlsbD0iIzBGM0EyQyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwLjAgMTEwLjMpIHNjYWxlKDAuNzc1MCkiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjJENDg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQ0Y5QTM1Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L2c+PC9zdmc+';
 /* versão para papel branco, usada nos relatórios */
 const LOGO_PAPEL = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTQwIDQ4MCA0ODAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzg5MjJFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOUE2QTE0Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiMxNzE4MUIiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L3N2Zz4=';
-const VERSAO = '2026.12.17-5';
+const VERSAO = '2026.12.17-6';
 /* data do aparelho: antes, depois das 20h, o registro caía no dia seguinte */
 const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayISO = () => isoLocal(new Date());
@@ -532,9 +554,8 @@ if(!HAS_CLAUDE_STORAGE){
   try{
     const fbApp = initializeApp(firebaseConfig);
     db = getFirestore(fbApp);
-    auth = getAuth(fbApp);
-    setPersistence(auth, browserLocalPersistence).catch(()=>{});
-    enableIndexedDbPersistence(db).catch(()=>{ /* multiple tabs open, or unsupported browser — safe to ignore */ });
+    auth = initializeAuth(fbApp, {persistence: browserLocalPersistence}); // só e-mail e senha: não carrega a janela do Google, que segurava a abertura no iPhone
+    if(!(/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) enableIndexedDbPersistence(db).catch(()=>{ /* multiple tabs open, or unsupported browser — safe to ignore */ });
   }catch(e){ db = null; auth = null; }
 }
 
@@ -1624,7 +1645,7 @@ async function saveEntryPhotos(entryId, photosArray){
 /* ============ PWA install ============ */
 let deferredInstallPrompt = null;
 let isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 window.addEventListener('beforeinstallprompt', (e)=>{
   e.preventDefault();
   deferredInstallPrompt = e;
@@ -1644,7 +1665,7 @@ function openInstallModal(){
     body = `
       <div class="install-steps">
         <div class="install-step"><span class="num">1</span><span>Abra este endereço no <strong>Safari</strong> (a instalação só funciona pelo Safari no iPhone/iPad).</span></div>
-        <div class="install-step"><span class="num">2</span><span>Toque no ícone de <strong>Compartilhar</strong> (o quadrado com uma seta para cima), na barra inferior.</span></div>
+        <div class="install-step"><span class="num">2</span><span>Toque no ícone de <strong>Compartilhar</strong> (o quadrado com uma seta para cima), na barra do Safari.</span></div>
         <div class="install-step"><span class="num">3</span><span>Toque em <strong>"Adicionar à Tela de Início"</strong>.</span></div>
         <div class="install-step"><span class="num">4</span><span>Toque em <strong>"Adicionar"</strong> no canto superior direito.</span></div>
       </div>
