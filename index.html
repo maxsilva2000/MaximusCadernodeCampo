@@ -398,30 +398,36 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
-/* se o aplicativo não abrir em 20 segundos, mostra o motivo em vez de ficar parado */
+/* se o aplicativo não abrir em 25 segundos, mostra o motivo em vez de ficar parado */
 (function(){
   var erros = [];
   function anota(m){ if(m && erros.length < 4 && erros.indexOf(m) < 0) erros.push(String(m).slice(0,160)); }
   window.addEventListener("error", function(e){ anota(e.message || (e.target && (e.target.src || e.target.href) ? "não carregou: " + (e.target.src || e.target.href) : "")); }, true);
   window.addEventListener("unhandledrejection", function(e){ anota(e.reason && (e.reason.code || e.reason.message) || ""); });
-  setTimeout(function(){
-    if(!(document.getElementById("splash"))) return;
+  var caixa = null;
+  function mostra(motivo){
+    if(caixa) caixa.remove();
     var ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []), d = document.createElement("div");
     d.style.cssText = "overflow-wrap:anywhere;position:fixed;left:14px;right:14px;bottom:24px;z-index:9999;background:#fff;color:#1b1b1b;border-radius:16px;padding:18px;font:15px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
-    var b = document.createElement("b"); b.textContent = "O aplicativo está demorando para abrir."; d.appendChild(b);
+    var b = document.createElement("b"); b.textContent = motivo ? "Não consegui abrir agora." : "O aplicativo está demorando para abrir."; d.appendChild(b);
     var p = document.createElement("div"); p.style.margin = "6px 0 12px";
-    p.textContent = ios[1] && (+ios[1] < 15 || (+ios[1] === 15 && +ios[2] < 4)) ? "Este aparelho usa o iOS " + ios[1] + "." + ios[2] + ". Atualize para o iOS 15.4 ou mais novo em Ajustes, Geral, Atualização de Software."
-      : "Confira a internet e tente de novo. Se continuar, mande um print desta tela. " + (erros.length ? "Detalhe: " + erros.join(" | ") : "Sem detalhe.") ;
+    p.textContent = motivo ? motivo : ios[1] && (+ios[1] < 15 || (+ios[1] === 15 && +ios[2] < 4)) ? "Este aparelho usa o iOS " + ios[1] + "." + ios[2] + ". Atualize para o iOS 15.4 ou mais novo em Ajustes, Geral, Atualização de Software."
+      : "Confira a internet e tente de novo. Se continuar, mande um print desta tela. " + (erros.length ? "Detalhe: " + erros.join(" | ") : "Sem detalhe.") + " Etapa " + window.etapaAbertura + ".";
     d.appendChild(p);
     var r = document.createElement("button"); r.textContent = "Tentar de novo"; r.style.cssText = "border:0;border-radius:10px;background:#17543F;color:#fff;font:600 15px system-ui,sans-serif;padding:12px 18px"; r.onclick = function(){ location.reload(); }; d.appendChild(r);
-    document.body.appendChild(d);
-    var t = setInterval(function(){ if(!(document.getElementById("splash"))){ d.remove(); clearInterval(t); } }, 1000);
-  }, 20000);
+    document.body.appendChild(d); caixa = d;
+    var naSplash = !!document.getElementById("splash");
+    var t = setInterval(function(){ if(naSplash && !(document.getElementById("splash"))){ d.remove(); clearInterval(t); } }, 1000);
+  }
+  window.motivoAbertura = mostra;
+  window.fechaMotivo = function(){ if(caixa){ caixa.remove(); caixa = null; } };
+  window.etapaAbertura = "A";
+  setTimeout(function(){ if(document.getElementById("splash") && !caixa) mostra(""); }, 25000);
 })();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { getFirestore, initializeFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 
 /* ============ generic helpers ============ */
@@ -433,7 +439,7 @@ const pad2 = n => String(n).padStart(2,'0');
 const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwNCIgZmlsbD0iIzBGM0EyQyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwLjAgMTEwLjMpIHNjYWxlKDAuNzc1MCkiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjJENDg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQ0Y5QTM1Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L2c+PC9zdmc+';
 /* versão para papel branco, usada nos relatórios */
 const LOGO_PAPEL = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTQwIDQ4MCA0ODAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzg5MjJFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOUE2QTE0Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiMxNzE4MUIiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L3N2Zz4=';
-const VERSAO = '2026.12.17-8';
+const VERSAO = '2026.12.17-9';
 /* data do aparelho: antes, depois das 20h, o registro caía no dia seguinte */
 const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayISO = () => isoLocal(new Date());
@@ -550,12 +556,15 @@ const firebaseConfig = {
 
 let db = null;
 let auth = null;
+const MODO_SIMPLES = (()=>{ try{ return localStorage.getItem('maximus:conexao') === 'simples'; }catch(e){ return false; } })();
 if(!HAS_CLAUDE_STORAGE){
   try{
     const fbApp = initializeApp(firebaseConfig);
-    db = getFirestore(fbApp);
+    /* Conexão simples: sem cópia local do banco e sem canal contínuo. Entra sozinha no aparelho em que a
+       conexão normal trava na abertura, e fica: reativar a cópia antiga poderia reenviar dados velhos. */
+    db = MODO_SIMPLES ? initializeFirestore(fbApp, {experimentalForceLongPolling: true}) : getFirestore(fbApp);
     auth = initializeAuth(fbApp, {persistence: browserLocalPersistence}); // só e-mail e senha: não carrega a janela do Google, que segurava a abertura no iPhone
-    if(!(/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) enableIndexedDbPersistence(db).catch(()=>{ /* multiple tabs open, or unsupported browser — safe to ignore */ });
+    if(!MODO_SIMPLES && !(/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) enableIndexedDbPersistence(db).catch(()=>{ /* multiple tabs open, or unsupported browser — safe to ignore */ });
   }catch(e){ db = null; auth = null; }
 }
 
@@ -2261,6 +2270,39 @@ function restaurarSessaoViaAuth(){
   });
 }
 
+const pausa = ms => new Promise(r=>setTimeout(r, ms));
+const ateQue = (p, ms) => Promise.race([p, pausa(ms).then(()=>{ throw new Error('demora'); })]);
+/* pergunta ao banco por um caminho à parte, só para saber se ele responde */
+async function sondarBanco(fbUser){
+  try{
+    const tk = await ateQue(fbUser.getIdToken(), 6000);
+    const r = await ateQue(fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${KV_COLLECTION}/${encodeURIComponent(STORAGE_KEY)}?mask.fieldPaths=updatedAt`, {headers:{Authorization:'Bearer '+tk}, cache:'no-store'}), 8000);
+    return r.status;
+  }catch(e){ return 0; }
+}
+/* Espera os dados. Se o banco responde mas a conexão do aplicativo não anda, troca para a conexão simples. */
+async function sincronizarTudo(fbUser){
+  let pronto = false;
+  const dados = Promise.all([garantirSyncPrincipal(), garantirSyncUsuarios()]).then(()=>{ pronto = true; });
+  const vigia = (async ()=>{
+    await pausa(5000);
+    if(pronto || !navigator.onLine) return;
+    const st = await sondarBanco(fbUser);
+    if(pronto) return;
+    if(st === 429){ motivoAbertura('O limite grátis de hoje do banco de dados acabou. Não é a sua internet. Volta a funcionar a partir das 4h da manhã.'); return; }
+    if(st === 401 || st === 403){ motivoAbertura('O banco não autorizou esta conta. Mande um print desta tela. Código ' + st + '.'); return; }
+    if(st !== 200){ await pausa(6000); if(!pronto) motivoAbertura('O banco de dados não respondeu. Confira a internet e tente de novo. Código ' + st + '.'); return; }
+    await pausa(3000);
+    if(pronto) return;
+    if(MODO_SIMPLES){ motivoAbertura('O banco responde, mas os dados não chegaram. Tente de novo. Se continuar, mande um print desta tela. Código C2.'); return; }
+    try{ localStorage.setItem('maximus:conexao', 'simples'); if(localStorage.getItem('maximus:conexao') !== 'simples') return; }catch(e){ return; }
+    location.reload();
+  })();
+  vigia.catch(()=>{});
+  await dados;
+  fechaMotivo();
+}
+
 let mainSyncStarted = false;
 let usersCache = [];
 let migracaoUsuariosTentada = false;
@@ -2295,7 +2337,7 @@ function garantirSyncPrincipal(){
 
     const start = async ()=>{
       if(auth && auth.currentUser){
-        try{ await auth.currentUser.getIdToken(true); }catch(e){}
+        try{ await ateQue(auth.currentUser.getIdToken(true), 4000); }catch(e){}
       }
       const ref = doc(db, KV_COLLECTION, STORAGE_KEY);
       let resolved = false;
@@ -2307,7 +2349,7 @@ function garantirSyncPrincipal(){
         appData.users = usersCache;
         saveStatus = 'ok';
         if(!resolved){
-          await migrarUsuariosLegadoSeNecessario(legacyUsers);
+          await ateQue(migrarUsuariosLegadoSeNecessario(legacyUsers), 8000).catch(()=>{});
           appData.users = usersCache;
           resolved = true; resolve();
         } else {
@@ -2334,7 +2376,7 @@ function garantirSyncUsuarios(){
 
     const start = async ()=>{
       if(auth && auth.currentUser){
-        try{ await auth.currentUser.getIdToken(true); }catch(e){}
+        try{ await ateQue(auth.currentUser.getIdToken(true), 4000); }catch(e){}
       }
       let resolved = false;
       onSnapshot(collection(db, 'users'), (snap) => {
@@ -2355,6 +2397,7 @@ function garantirSyncUsuarios(){
 
 aplicarTema(temaAtual());
 async function initApp(){
+  window.etapaAbertura = 'B';
   const minWait = new Promise(r=>setTimeout(r, 550));
   appData = emptyData();
   migrateAppData();
@@ -2389,8 +2432,11 @@ async function initApp(){
     const unsub = onAuthStateChanged(auth, (u)=>{ unsub(); resolve(u); });
   });
 
+  window.etapaAbertura = 'C';
   if(fbUser){
-    await Promise.all([garantirSyncPrincipal(), garantirSyncUsuarios()]);
+    await sincronizarTudo(fbUser);
+    /* sem a lista de contas não dá para dizer que a pessoa não tem acesso: avisa, em vez de desconectar */
+    if(!usersCache.length){ motivoAbertura('Não consegui ler os dados do banco. Confira a internet e tente de novo.'); return; }
     const user = appData.users.find(u=>u.id===fbUser.uid);
     const valido = user && (!user.status || user.status==='ativo') && !(user.pagamentoExpira && Date.now() > user.pagamentoExpira);
     if(valido){ session.userId = user.id; }
@@ -2530,7 +2576,8 @@ async function doLogin(){
     authTemp={loginRole:selectedRole, error:'E-mail ou senha incorretos.'};
     render(); return;
   }
-  await Promise.all([garantirSyncPrincipal(), garantirSyncUsuarios()]);
+  const btEntrar = document.getElementById('btn-login'); if(btEntrar){ btEntrar.disabled = true; btEntrar.textContent = 'Entrando...'; }
+  await sincronizarTudo(cred.user);
   const user = appData.users.find(u=>u.id===cred.user.uid);
   if(!user){
     authTemp={loginRole:selectedRole, error:'Login válido, mas não encontramos seu cadastro no sistema. Procure o Desenvolvedor.'};
