@@ -16,25 +16,25 @@
   ],
   "icons": [
     {
-      "src": "escudo-caderno-192.png",
+      "src": "icone-ma-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "escudo-caderno-512.png",
+      "src": "icone-ma-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "escudo-caderno-redondo-192.png",
+      "src": "icone-ma-redondo-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "escudo-caderno-redondo-512.png",
+      "src": "icone-ma-redondo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
