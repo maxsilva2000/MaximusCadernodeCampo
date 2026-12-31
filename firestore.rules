@@ -56,10 +56,16 @@ service cloud.firestore {
       }
     }
 
-    // Escolas, calendário, avisos e IA: conta aprovada lê, só o administrador muda.
+    // Escolas, calendário e avisos: conta aprovada lê, só o administrador muda.
     match /meta/{doc} {
-      allow get: if aprovado();
+      allow get: if admin() || (aprovado() && doc == 'publico');
       allow write: if admin();
+    }
+
+    // Chave de IA: cada pessoa vê só a própria. Nem o administrador vê a dos outros.
+    match /chaves/{uid} {
+      allow get, delete: if aprovado() && request.auth.uid == uid;
+      allow create, update: if aprovado() && request.auth.uid == uid && textoValido(5000);
     }
 
     // Banco antigo: cópia de segurança. Só o administrador lê, ninguém altera.

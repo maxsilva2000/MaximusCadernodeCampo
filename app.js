@@ -11,7 +11,7 @@ const pad2 = n => String(n).padStart(2,'0');
 const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwNCIgZmlsbD0iIzBGM0EyQyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwLjAgMTEwLjMpIHNjYWxlKDAuNzc1MCkiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjJENDg2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQ0Y5QTM1Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L2c+PC9zdmc+';
 /* versão para papel branco, usada nos relatórios */
 const LOGO_PAPEL = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTQwIDQ4MCA0ODAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYWciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzg5MjJFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOUE2QTE0Ii8+PC9saW5lYXJHcmFkaWVudD4KPG1hc2sgaWQ9ImFtIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTY2IDM3MiBDMjE0IDI2OCAzMDYgMTk2IDQ2OCAxNzggQzM0MiAyMTQgMjU4IDI4MCAyMTQgMzcyIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxOCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImFuIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTkwIDM3MiBMMzAwIDEwMCBMNDIwIDM3MiBaIiBmaWxsPSIjMDAwIi8+PC9tYXNrPjwvZGVmcz4KPGcgbWFzaz0idXJsKCNhbSkiPjxwYXRoIGZpbGw9IiMxNzE4MUIiIGQ9Ik0yODIgMTA4IEgzMjAgTDQzNCAzNzIgSDM4MiBMMzAxIDE3NiBMMjE5IDM3MiBIMTczIFoiLz48L2c+CjxwYXRoIGZpbGw9InVybCgjYWcpIiBkPSJNMTIgMTA4IEg2MiBMMTk2IDMzMCBMMTY2IDM3MiBMNTggMTk0IFYzNzIgSDEyIFoiLz4KPHBhdGggZmlsbD0idXJsKCNhZykiIGQ9Ik0xNjYgMzcyIEMyMTQgMjY4IDMwNiAxOTYgNDY4IDE3OCBDMzQyIDIxNCAyNTggMjgwIDIxNCAzNzIgWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTMwMSA0IEw0MjQgNTAgTDMwMSA5NiBMMTc4IDUwIFoiLz48cGF0aCBmaWxsPSJ1cmwoI2FnKSIgZD0iTTQwNyA2MCBINDE3IFYxMTIgSDQwNyBaIi8+PGNpcmNsZSBjeD0iNDEyIiBjeT0iMTIwIiByPSIxMSIgZmlsbD0idXJsKCNhZykiLz48L3N2Zz4=';
-const VERSAO = '2026.12.31-14';
+const VERSAO = '2026.12.31-15';
 /* data do aparelho: antes, depois das 20h, o registro caía no dia seguinte */
 const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayISO = () => isoLocal(new Date());
@@ -1857,7 +1857,7 @@ let usersCache = [];
    cadernos/{conta}         alunos, registros e mensagens de cada professor
    cadernos/{conta}/fotos   fotos dos alunos e dos registros
    meta/publico             escolas, calendário e avisos (só o administrador muda)
-   meta/ia                  configuração de IA (só o administrador muda)
+   chaves/{conta}           chave de IA de cada pessoa: nem o administrador vê a dos outros
    kv/...                   banco antigo, guardado como cópia de segurança */
 const idOk = x => typeof x==='string' && /^[A-Za-z0-9_-]{1,128}$/.test(x);
 const PUBLICO = ['escolas','calendarioBimestres','notificacoes','_migMunicipais102'];
@@ -1919,10 +1919,8 @@ function repartir(d, p){
   (d.mensagensGestor||[]).forEach(m=> caixa(dono(m.paraId)).mensagensGestor.push(m));
   const docs = {};
   Object.entries(r).forEach(([k,v])=> docs['cadernos/'+k] = JSON.stringify(v));
-  if(p.admin){
-    docs['meta/publico'] = JSON.stringify(Object.fromEntries(PUBLICO.filter(k=>k in d).map(k=>[k,d[k]])));
-    docs['meta/ia'] = JSON.stringify(d.iaConfig||{});
-  }
+  if(p.admin) docs['meta/publico'] = JSON.stringify(Object.fromEntries(PUBLICO.filter(k=>k in d).map(k=>[k,d[k]])));
+  docs['chaves/'+p.uid] = JSON.stringify(d.iaConfig||{});
   return docs;
 }
 function remontar(desenhar){
@@ -1940,7 +1938,8 @@ async function gravarPartes(){
   const mudou = Object.keys(novo).filter(k=> novo[k]!==antes[k]);
   if(!mudou.length) return;
   mudou.forEach(k=>{ bruto[k]=novo[k]; if(k.startsWith('cadernos/')) partes.cad[k.slice(9)]=JSON.parse(novo[k]); lote.set(doc(db,k), {value:novo[k], updatedAt:Date.now()}); });
-  if(partes.admin){ partes.pub = JSON.parse(novo['meta/publico']); partes.ia = JSON.parse(novo['meta/ia']); }
+  partes.ia = JSON.parse(novo['chaves/'+partes.uid]);
+  if(partes.admin) partes.pub = JSON.parse(novo['meta/publico']);
   base = {...antes, ...novo};
   try{ await lote.commit(); }
   catch(e){ mudou.forEach(k=>{ base[k]=antes[k]; }); throw e; }
@@ -2000,6 +1999,15 @@ async function organizarBancoAntigo(uid){
   } finally { organizando = false; }
 }
 const uid2 = () => uid();
+/* A chave de IA ficava em um lugar que as contas aprovadas liam. Vai para o cofre do administrador e some de lá. */
+async function guardarChaveAntiga(uid){
+  const velha = doc(db,'meta','ia'), v = await getDoc(velha);
+  if(!v.exists()) return;
+  const minha = doc(db,'chaves',uid), m = await getDoc(minha), lote = writeBatch(db);
+  if(!m.exists()) lote.set(minha, {value:v.data().value, updatedAt:Date.now()});
+  lote.delete(velha);
+  await lote.commit();
+}
 
 async function abrirDados(fb){
   fecharSync(); avisoAcesso = '';
@@ -2016,7 +2024,7 @@ async function abrirDados(fb){
   vazio();
   if(!contaValida(eu)) return;
   const admin = eu.role==='desenvolvedor';
-  if(admin) await organizarBancoAntigo(fb.uid);
+  if(admin){ await organizarBancoAntigo(fb.uid); await guardarChaveAntiga(fb.uid); }
   const p = partes = {uid:fb.uid, admin, cad:{}, pub:null, ia:null};
   let pronto = false;
   const chegou = (k, s, guarda)=>{
@@ -2032,7 +2040,7 @@ async function abrirDados(fb){
       })
       : escutar(doc(db,'cadernos',fb.uid), s=> chegou('cadernos/'+fb.uid, s, v=>{ p.cad[fb.uid]=v||{}; })),
     escutar(doc(db,'meta','publico'), s=> chegou('meta/publico', s, v=>{ p.pub=v; })),
-    escutar(doc(db,'meta','ia'), s=> chegou('meta/ia', s, v=>{ p.ia=v; })),
+    escutar(doc(db,'chaves',fb.uid), s=> chegou('chaves/'+fb.uid, s, v=>{ p.ia=v; })),
   ]);
   if(partes!==p) return;
   if(!p.pub){
@@ -2508,6 +2516,7 @@ function renderMainApp_root(){
           <div class="divisor"></div>
           ${isDev?`<button class="item-menu ${uiState.view==='usuarios'?'on':''}" id="btn-manage-users">${svg('pessoa')} Usuários e ajustes</button>`:''}
           ${isDev?`<button class="item-menu ${uiState.view==='escolas'?'on':''}" id="btn-manage-escolas">${svg('escola')} Escolas</button>`:''}
+          ${!isDev?`<button class="item-menu" id="btn-chave-ia">${svg('registrar')} Minha chave de IA</button>`:''}
           ${!isStandalone?`<button class="item-menu" id="btn-open-install">${svg('celular')} Instalar aplicativo</button>`:''}
           <div class="temas">${TEMAS.map(([v,n])=>`<button class="chip ${temaAtual()===v?'on':''}" data-tema-op="${v}">${n}</button>`).join('')}</div>
           <div class="status-line" id="status-line">Carregando…</div>
@@ -3349,7 +3358,7 @@ function renderUserManagement(){
       <div class="card" style="margin-bottom:20px;">
         <div class="tab-badge">Configurar IA</div>
         <div class="serif" style="font-size:18px;font-weight:700;color:var(--titulo);margin:8px 0 6px;">🤖 Geração de relatórios e pareceres por IA</div>
-        <div style="font-size:12px; color:var(--dim); margin-bottom:6px;">A chave fica no banco de dados do aplicativo e só o administrador pode trocar. As contas aprovadas usam essa chave para gerar os relatórios, então coloque um limite de gasto no site do provedor.</div>
+        <div style="font-size:12px; color:var(--dim); margin-bottom:6px;">Só a sua conta consegue ver e usar estas chaves. Cada professor coloca a própria em Minha chave de IA.</div>
         <div class="ai-disclaimer" style="margin-bottom:14px;">🔄 <span>Preencha as chaves que tiver (todas opcionais). O app tenta primeiro o "provedor preferido"; se ele falhar (fora do ar, sobrecarregado), tenta automaticamente os outros, em cascata.</span></div>
 
         <label class="field" style="margin-bottom:12px;"><span>Provedor preferido (tentado primeiro)</span>
@@ -3692,6 +3701,31 @@ function openNotificacoesModal(){
   renderApp();
 }
 
+/* ============ chave de IA de cada pessoa ============ */
+function abrirChaveIA(faltou){
+  const mr = document.getElementById('modal-root'), pr = getIAProvider();
+  const campo = (id,rot,val,ex,onde)=> `<label class="field" style="margin-top:10px;"><span>${rot}</span>
+    <div class="pw-wrap"><input type="password" id="${id}" value="${esc(val)}" placeholder="${ex}" autocomplete="off"><button type="button" class="pw-eye" data-toggle-pw="${id}">👁</button></div></label>
+    <div style="font-size:11px; color:var(--dim); margin-top:4px;">${onde}</div>`;
+  mr.innerHTML = `<div class="overlay" id="ov-ia"><div class="modal" style="max-width:520px;">
+    <h3 class="serif">Minha chave de IA</h3>
+    <p style="font-size:13px;margin:8px 0;">${faltou?'Para gerar com IA, coloque uma chave sua. ':''}Basta uma. Só a sua conta consegue ver esta chave.</p>
+    ${campo('mia-gemini','Gemini (Google)',getGeminiKey(),'AIza...','Grátis em aistudio.google.com. No plano grátis, o Google pode usar os textos para treinar a IA.')}
+    ${campo('mia-groq','Groq',getGroqKey(),'gsk_...','Grátis em console.groq.com/keys')}
+    ${campo('mia-claude','Claude (Anthropic)',getAnthropicKey(),'sk-ant-...','Pago por uso, em console.anthropic.com')}
+    <label class="field" style="margin-top:10px;"><span>Usar primeiro</span><select id="mia-pref">${PROVIDER_ORDER.map(p=>`<option value="${p}" ${p===pr?'selected':''}>${PROVIDER_LABEL[p]}</option>`).join('')}</select></label>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;"><button class="btn" id="mia-fechar">Fechar</button><button class="btn btn-gold" id="mia-salvar">Salvar</button></div>
+  </div></div>`;
+  wirePwToggles();
+  const fechar = ()=>{ mr.innerHTML=''; }, v = id => document.getElementById(id).value.trim();
+  document.getElementById('mia-fechar').addEventListener('click', fechar);
+  document.getElementById('mia-salvar').addEventListener('click', async ()=>{
+    setGeminiKey(v('mia-gemini')); setGroqKey(v('mia-groq')); setAnthropicKey(v('mia-claude')); setIAProvider(v('mia-pref'));
+    await persistImmediate(); fechar();
+    alert(saveStatus==='ok' ? 'Chave salva.' : 'A chave não foi salva. Confira a internet e tente de novo.');
+  });
+}
+
 /* ============ mensagens gestor <-> professor ============ */
 function openMensagensGestorModal(){
   const mr = document.getElementById('modal-root');
@@ -3827,6 +3861,7 @@ function wireAppListeners(selected, canEdit, isDev){
 
   document.getElementById('btn-manage-users')?.addEventListener('click', ()=>{ uiState.view='usuarios'; uiState.sidebarOpen=false; renderApp(); });
   document.getElementById('btn-manage-escolas')?.addEventListener('click', ()=>{ uiState.view='escolas'; uiState.sidebarOpen=false; renderApp(); });
+  document.getElementById('btn-chave-ia')?.addEventListener('click', ()=> abrirChaveIA());
   document.getElementById('btn-open-install')?.addEventListener('click', openInstallModal);
 
   document.getElementById('btn-new-student')?.addEventListener('click', ()=> openStudentModal(null));
@@ -4048,7 +4083,7 @@ function wireAppListeners(selected, canEdit, isDev){
         const texto = await chamarIA(prompt, (provider, tentativa)=>{ btn.textContent = `Gerando… (${PROVIDER_LABEL[provider]||provider}${tentativa>1?', tentativa '+tentativa:''})`; });
         document.getElementById('pei-parecer-text').value = texto;
       }catch(e){
-        if(e.message==='NO_KEY') alert('Configure sua chave de IA (Gemini ou Groq) em "Gerenciar usuários" antes de usar essa opção.');
+        if(e.message==='NO_KEY') abrirChaveIA(true);
         else if(e.message && e.message.startsWith('TODOS_FALHARAM')) alert('Nenhum provedor de IA respondeu. Detalhes:\n\n' + (e.detalhes||'(sem detalhes)'));
         else alert('Erro ao gerar com IA: ' + e.message);
       }finally{
@@ -4089,7 +4124,7 @@ function wireAppListeners(selected, canEdit, isDev){
           if(metEl && parsed.metodologia){ metEl.value = parsed.metodologia; metEl.dispatchEvent(new Event('input')); }
           if(avalEl && parsed.avaliacao){ avalEl.value = parsed.avaliacao; avalEl.dispatchEvent(new Event('input')); }
         }catch(e){
-          if(e.message==='NO_KEY') alert('Configure sua chave de IA (Gemini ou Groq) em "Gerenciar usuários" antes de usar essa opção.');
+          if(e.message==='NO_KEY') abrirChaveIA(true);
           else if(e.message && e.message.startsWith('TODOS_FALHARAM')) alert('Nenhum provedor de IA respondeu. Detalhes:\n\n' + (e.detalhes||'(sem detalhes)'));
         else alert('Erro ao gerar com IA: ' + e.message);
         }finally{
@@ -4115,7 +4150,7 @@ function wireAppListeners(selected, canEdit, isDev){
           const el = document.getElementById(targetId);
           if(el){ el.value = texto; el.dispatchEvent(new Event('input')); }
         }catch(e){
-          if(e.message==='NO_KEY') alert('Configure sua chave de IA (Gemini ou Groq) em "Gerenciar usuários" antes de usar essa opção.');
+          if(e.message==='NO_KEY') abrirChaveIA(true);
           else if(e.message && e.message.startsWith('TODOS_FALHARAM')) alert('Nenhum provedor de IA respondeu. Detalhes:\n\n' + (e.detalhes||'(sem detalhes)'));
           else alert('Erro ao gerar com IA: ' + e.message);
         }finally{
@@ -4155,7 +4190,7 @@ function wireAppListeners(selected, canEdit, isDev){
             searchInput.scrollIntoView({behavior:'smooth', block:'center'});
           }
         }catch(e){
-          if(e.message==='NO_KEY') alert('Configure sua chave de IA (Gemini ou Groq) em "Gerenciar usuários" antes de usar essa opção.');
+          if(e.message==='NO_KEY') abrirChaveIA(true);
           else if(e.message && e.message.startsWith('TODOS_FALHARAM')) alert('Nenhum provedor de IA respondeu. Detalhes:\n\n' + (e.detalhes||'(sem detalhes)'));
           else alert('Erro ao buscar sugestão: ' + e.message);
         }finally{
@@ -4305,7 +4340,7 @@ function wireAppListeners(selected, canEdit, isDev){
       ta.value = texto;
       ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px';
     }catch(e){
-      if(e.message==='NO_KEY') alert('Configure sua chave de IA (Gemini ou Groq) em "Gerenciar usuários" antes de usar essa opção.');
+      if(e.message==='NO_KEY') abrirChaveIA(true);
       else if(e.message && e.message.startsWith('TODOS_FALHARAM')) alert('Nenhum provedor de IA respondeu. Detalhes:\n\n' + (e.detalhes||'(sem detalhes)'));
         else alert('Erro ao gerar com IA: ' + e.message);
     }finally{
