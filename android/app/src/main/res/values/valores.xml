@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="nome">Máximus Caderno de Campo</string><color name="marca">#b8142f</color><color name="topo">#0F3A2C</color>
+<string name="vinculo" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://maxsilva2000.github.io\"}}]</string></resources>
