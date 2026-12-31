@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function minha() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function cadastrado() { return logado() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    // Administrador: só quem já tem esse papel no banco. Ninguém consegue se dar esse papel.
+    function admin() { return cadastrado() && minha().role == 'desenvolvedor' && minha().status == 'ativo'; }
+    // Conta aprovada e com assinatura não vencida.
+    function aprovado() {
+      return cadastrado() && minha().status == 'ativo'
+        && (minha().get('pagamentoExpira', null) == null || minha().pagamentoExpira > request.time.toMillis());
+    }
+    function textoValido(limite) {
+      return request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value is string && request.resource.data.value.size() < limite
+        && request.resource.data.updatedAt is number;
+    }
+
+    // Cadastros: cada pessoa vê só o próprio. O administrador vê todos.
+    match /users/{uid} {
+      allow get: if (logado() && request.auth.uid == uid) || admin();
+      allow list: if admin();
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id','nome','email','telefone','cpf','escola','role','status','pagamentoConfirmado','pagamentoData','pagamentoExpira','cancelamentoSolicitado','cancelamentoData','createdAt'])
+        && request.resource.data.id == uid
+        && request.resource.data.role == 'professor'
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.pagamentoConfirmado == false
+        && request.resource.data.pagamentoData == null
+        && request.resource.data.pagamentoExpira == null
+        && request.resource.data.nome is string && request.resource.data.nome.size() < 200
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.telefone is string && request.resource.data.telefone.size() < 20
+        && request.resource.data.cpf is string && request.resource.data.cpf.size() < 20
+        && request.resource.data.escola is string && request.resource.data.escola.size() < 200;
+      allow update: if (logado() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelamentoSolicitado', 'cancelamentoData']))
+        || (admin() && request.resource.data.id == uid
+          && request.resource.data.role in ['professor', 'gestor', 'desenvolvedor']
+          // o administrador não consegue tirar o próprio acesso por engano
+          && (request.auth.uid != uid || (request.resource.data.role == 'desenvolvedor' && request.resource.data.status == 'ativo')));
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+
+    // Alunos, registros e fotos: compartimento de cada professor. O administrador vê todos.
+    match /cadernos/{dono} {
+      allow get: if (aprovado() && request.auth.uid == dono) || admin();
+      allow list: if admin();
+      allow create, update: if ((aprovado() && request.auth.uid == dono) || admin()) && textoValido(1000000);
+      allow delete: if admin();
+      match /fotos/{foto} {
+        allow get, delete: if (aprovado() && request.auth.uid == dono) || admin();
+        allow create, update: if ((aprovado() && request.auth.uid == dono) || admin()) && textoValido(1000000);
+      }
+    }
+
+    // Escolas, calendário, avisos e IA: conta aprovada lê, só o administrador muda.
+    match /meta/{doc} {
+      allow get: if aprovado();
+      allow write: if admin();
+    }
+
+    // Banco antigo: cópia de segurança. Só o administrador lê, ninguém altera.
+    match /kv/{doc} {
+      allow get, list, delete: if admin();
+      allow create, update: if false;
+    }
+
+    match /{resto=**} { allow read, write: if false; }
+  }
+}
