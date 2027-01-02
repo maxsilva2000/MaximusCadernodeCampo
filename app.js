@@ -2951,6 +2951,7 @@ function renderCadernoSeduc(student){
   const v = (k,def)=> esc(c[k]!=null ? c[k] : (def||''));
   const dd = (def)=> esc(def||'');
   const ta = (k,rows,def)=> `<textarea class="hand" data-cad="${k}" data-def="${dd(def)}" data-rows="${rows}" rows="${rows}" style="min-height:${rows*34}px;">${v(k,def)}</textarea>`;
+  const inpQ = (k,def)=> `<textarea class="hand cad-1l" data-cad="${k}" data-def="${dd(def)}" data-rows="1" rows="1" style="min-height:34px; flex:1; min-width:0;">${v(k,def)}</textarea>`;
   const inp = (k,def,w)=> `<input class="hand" data-cad="${k}" data-def="${dd(def)}" value="${v(k,def)}" style="width:${w||'60%'};">`;
   const box = (chk)=> `<span class="cad-box"></span>`;
   const cb = (grp,key,label)=> `<label class="cad-opt"><input type="checkbox" class="cad-chk" data-cadcb="${grp}.${key}" ${c[grp+'.'+key]?'checked':''}><span class="cad-box"></span>${label}</label>`;
@@ -2967,9 +2968,9 @@ function renderCadernoSeduc(student){
       <div style="height:80px;"></div>
       <div class="cad-capa-campos">
         <img class="cad-lapis" src="${CAD_IMG.lapis}" alt="">
-        <div class="cad-capa-lin"><span>Unidade Escolar:</span>${inp('capaEscola', student.escola || usuario.escola, '100%')}</div>
-        <div class="cad-capa-lin"><span>Assistente:</span>${inp('capaAssistente', usuario.nome, '100%')}</div>
-        <div class="cad-capa-lin"><span>&nbsp;</span>${inp('capaAluno', student.nome, '100%')}</div>
+        <div class="cad-capa-lin"><span>Unidade Escolar:</span>${inpQ('capaEscola', student.escola || usuario.escola)}</div>
+        <div class="cad-capa-lin"><span>Assistente:</span>${inpQ('capaAssistente', usuario.nome)}</div>
+        <div class="cad-capa-lin"><span>&nbsp;</span>${inpQ('capaAluno', student.nome)}</div>
       </div>
     </div>`;
 
@@ -3045,13 +3046,14 @@ function renderCadernoSeduc(student){
   }).join('');
 
   return `
-    <div class="card printable-area caderno-seduc">
+    <div class="card printable-area caderno-seduc ${c.tinta==='preta'?'tinta-preta':''}">
       <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
         <button class="btn" id="btn-back-calendar-p">← Voltar ao calendário</button>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button class="cal-nav" id="bim-prev">‹</button>
           <span style="font-size:13px; font-weight:700; color:#B8860B;">${uiState.bim}º Bimestre ${uiState.bimYear}</span>
           <button class="cal-nav" id="bim-next">›</button>
+          <select id="cad-tinta" style="width:auto; padding:6px 8px; font-size:13px;" title="Cor da caneta"><option value="azul" ${c.tinta!=='preta'?'selected':''}>🖊 Caneta azul</option><option value="preta" ${c.tinta==='preta'?'selected':''}>🖊 Caneta preta</option></select>
           <button class="btn btn-gold" id="btn-save-caderno">💾 Salvar</button>
           <button class="btn btn-gold" id="btn-print-caderno">🖨 Imprimir</button>
         </div>
@@ -4257,6 +4259,7 @@ function wireAppListeners(selected, canEdit, isDev){
       const auto = ()=>{ t.style.height='auto'; t.style.height=Math.max(min, t.scrollHeight)+'px'; };
       auto(); t.addEventListener('input', auto);
     });
+    document.querySelectorAll('textarea.cad-1l').forEach(t=>t.addEventListener('keydown', e=>{ if(e.key==='Enter') e.preventDefault(); }));
     const raiz = document.querySelector('.caderno-seduc');
     const ajustarZoom = ()=>{
       const z = Math.min(1, Math.max(0.3, (raiz.clientWidth-24)/700));
@@ -4265,6 +4268,11 @@ function wireAppListeners(selected, canEdit, isDev){
     ajustarZoom();
     raiz.addEventListener('change', ()=>{ lerCaderno(); persist(); });
     raiz.addEventListener('input', (e)=>{ if(e.target.matches('[data-cad]')){ lerCaderno(); persist(); } });
+    document.getElementById('cad-tinta')?.addEventListener('change', (e)=>{
+      (selected.caderno = selected.caderno || {}).tinta = e.target.value;
+      raiz.classList.toggle('tinta-preta', e.target.value==='preta');
+      persist();
+    });
     document.getElementById('btn-save-caderno')?.addEventListener('click', async ()=>{ lerCaderno(); await persistImmediate(); alert('Caderno de campo salvo.'); });
     document.getElementById('btn-print-caderno')?.addEventListener('click', ()=>{ lerCaderno(); persist(); imprimirComClones(); });
   }
