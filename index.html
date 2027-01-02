@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Máximus Caderno de Campo</title>
-<script src="atualiza.js?v=2027.01.02-2" data-v="2027.01.02-2" data-cor="#b8142f"></script>
+<script src="atualiza.js?v=2027.01.02-3" data-v="2027.01.02-3" data-cor="#b8142f"></script>
 <meta name="theme-color" content="#0F3A2C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -396,8 +396,8 @@
   .cad-obs{font-size:14px; margin:10px 0; line-height:1.4;}
   .cad-sheet .hand{font-family:'Homemade Apple','Segoe Script','Bradley Hand',cursive !important; color:#1c3faa !important; font-size:19px !important; line-height:34px !important; font-weight:400;}
   textarea.hand{display:block; width:100%; border:none !important; outline:none; resize:none; overflow:hidden; padding:0 2px !important; margin:0; border-radius:0 !important; background-color:transparent !important;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='34'><line x1='0' y1='33.500' x2='5' y2='33.500' stroke='%23444' stroke-width='1'/></svg>") !important; background-size:9px 34px;}
-  input.hand{border:none !important; border-bottom:1px dotted #555 !important; border-radius:0 !important; background:transparent !important; outline:none; padding:0 4px !important; height:34px;}
+    background-image:linear-gradient(to bottom, transparent 26px, #6b6b6b 26px, #6b6b6b 27px, transparent 27px) !important; background-size:100% 34px; background-repeat:repeat-y !important;}
+  input.hand{border:none !important; border-bottom:1px solid #6b6b6b !important; border-radius:0 !important; background:transparent !important; outline:none; padding:0 4px !important; height:34px;}
   .cad-chk{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
   .cad-opt{display:inline-block; position:relative; margin:3px 14px 3px 0; font-size:15px; cursor:pointer;}
   .cad-box{display:inline-block; width:16px; height:16px; border:1.5px solid #333; border-radius:2px; vertical-align:-3px; margin-right:6px; position:relative; background:#fff;}
@@ -415,12 +415,12 @@
   .cad-obs-page{width:680px; max-width:none; height:930px; overflow:hidden; box-sizing:border-box; padding:26px 44px 20px;}
   .cad-obs-nome{text-align:center; min-height:38px; border-bottom:1px solid #555; margin:0 0 6px;}
   .cad-obs-titulo{position:relative; display:flex; align-items:flex-end; justify-content:space-between; padding:6px 0 0 70px; margin-bottom:0; min-height:56px;}
-  .cad-canto{position:absolute; left:-8px; top:-18px; width:74px; height:76px; background:linear-gradient(#f3d21c,#f3d21c) no-repeat 0 0/48px 48px; border-left:0;}
+  .cad-canto{position:absolute; left:-8px; top:-18px; width:74px; height:76px; background:linear-gradient(#ebd21e,#ebd21e) no-repeat 0 0/48px 48px; border-left:0;}
   .cad-canto::after{content:''; position:absolute; left:26px; top:22px; width:44px; height:54px; border-top:2px solid #222; border-left:2px solid #222;}
   .cad-obs-tt{font-size:15px; font-weight:500; padding-bottom:4px;}
   .cad-obs-dt{min-width:150px; text-align:right; border-bottom:1px solid #555;}
   .cad-linhas{margin-top:0;}
-  .cad-linha{height:38px; line-height:38px !important; white-space:pre; overflow:hidden; border-bottom:1px dashed #333; padding-left:6px; box-sizing:border-box;}
+  .cad-linha{height:38px; line-height:38px !important; white-space:pre; overflow:hidden; padding-left:6px; box-sizing:border-box; background-image:linear-gradient(to bottom, transparent 28px, #6b6b6b 28px, #6b6b6b 29px, transparent 29px);}
   .cad-lamp{position:absolute; right:14px; bottom:14px;}
   @media screen and (max-width:600px){
     .cad-sheet{padding:26px 16px;}
@@ -444,18 +444,14 @@
     .printable-area.caderno-seduc .cad-sheet .cad-capa-t1{font-size:34pt !important; color:#e0524a !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-capa-t2{font-size:22pt !important; color:#2a9bc4 !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-capa-lin span{color:#2a6d9b !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-lamp, .printable-area.caderno-seduc .cad-sheet .cad-lamp *{font-size:0 !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-lamp rect:first-child{fill:#f3d21c !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-lamp rect:nth-child(2){fill:#fff !important; stroke:#222 !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-lamp path{stroke:#222 !important; fill:none !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-canto{background:linear-gradient(#f3d21c,#f3d21c) no-repeat 0 0/48px 48px !important;}
+    .printable-area.caderno-seduc .cad-sheet .cad-canto{background:linear-gradient(#ebd21e,#ebd21e) no-repeat 0 0/48px 48px !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-canto::after{border-top:2px solid #222 !important; border-left:2px solid #222 !important;}
-    .printable-area.caderno-seduc .cad-sheet .cad-linha{border-bottom:1px dashed #333 !important;}
+    .printable-area.caderno-seduc .cad-sheet .cad-linha{background-image:linear-gradient(to bottom, transparent 28px, #6b6b6b 28px, #6b6b6b 29px, transparent 29px) !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-cab-aluno, .printable-area.caderno-seduc .cad-sheet .cad-obs-nome, .printable-area.caderno-seduc .cad-sheet .cad-obs-dt{border-bottom:1px solid #555 !important;}
-    .printable-area.caderno-seduc .cad-sheet .print-clone.hand{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='34'><line x1='0' y1='33.500' x2='5' y2='33.500' stroke='%23444' stroke-width='1'/></svg>") !important; background-size:9px 34px !important; padding:0 2px !important; white-space:pre-wrap !important;}
+    .printable-area.caderno-seduc .cad-sheet .print-clone.hand{background-image:linear-gradient(to bottom, transparent 26px, #6b6b6b 26px, #6b6b6b 27px, transparent 27px) !important; background-size:100% 34px !important; background-repeat:repeat-y !important; padding:0 2px !important; white-space:pre-wrap !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-box{border:1.5px solid #333 !important; background:#fff !important;}
     .printable-area.caderno-seduc .cad-sheet .cad-chk:checked + .cad-box::after{color:#1c3faa !important;}
-    .printable-area.caderno-seduc .cad-sheet input.hand{border-bottom:1px dotted #555 !important;}
+    .printable-area.caderno-seduc .cad-sheet input.hand{border-bottom:1px solid #6b6b6b !important;}
     .printable-area.caderno-seduc .cad-sheet img{max-width:100%;}
   }
   .print-clone{display:none;}
@@ -477,7 +473,7 @@
 
 <script src="libs/pdf.min.js"></script>
 <script src="libs/mammoth.browser.min.js"></script>
-<script src="abertura.js?v=2027.01.02-2"></script>
-<script type="module" src="app.js?v=2027.01.02-2"></script>
+<script src="abertura.js?v=2027.01.02-3"></script>
+<script type="module" src="app.js?v=2027.01.02-3"></script>
 </body>
 </html>
