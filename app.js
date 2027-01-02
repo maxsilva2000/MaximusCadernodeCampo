@@ -2877,7 +2877,7 @@ const CAD_IMG = {brasao:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 const CAD_COM = [['oral','Linguagem oral'],['gestos','Gestos'],['olhar','Olhar'],['vocal','Vocalizações'],['caa','Comunicação Alternativa'],['libras','Libras']];
 const CAD_TEX = [['solidos','Sólidos'],['pastosos','Pastosos'],['liquidos','Líquidos'],['seletividade','Seletividade alimentar']];
 const CAD_FUN = [['ajuda','Solicitar ajuda de forma funcional'],['escolhas','Fazer escolhas'],['desconforto','Comunicar desconforto'],['mediacao','Aceitar mediação com redução progressiva do apoio']];
-const CAD_LINHAS_PAG = 16, CAD_LINHAS_REG = 16, CAD_LARG_TEXTO = 570, CAD_FONTE = "19px 'Homemade Apple', cursive";
+const CAD_LINHAS_PAG = 16, CAD_LINHAS_REG = 16, CAD_LARG_TEXTO = 570, CAD_FONTE = "22px 'Marck Script', cursive";
 function cadTextoDia(e){
   if(!e.presente){
     const t = e.tipoFalta||'';
