@@ -2592,12 +2592,13 @@ function renderMainPanel(selected, canEdit, isDev){
         </div>
       </div>
 
-      ${uiState.view==='relatorio' ? renderMonthlyReport(selected, monthEntries) : uiState.view==='pedagogico' ? renderPedagogicoReport(selected) : uiState.view==='frequencia' ? renderFrequenciaReport(selected) : uiState.view==='pei' ? renderPEI(selected) : `
+      ${uiState.view==='relatorio' ? renderMonthlyReport(selected, monthEntries) : uiState.view==='pedagogico' ? renderPedagogicoReport(selected) : uiState.view==='frequencia' ? renderFrequenciaReport(selected) : uiState.view==='caderno' ? renderCadernoSeduc(selected) : uiState.view==='pei' ? renderPEI(selected) : `
         ${canEdit?`<button class="registrar no-print" id="btn-new-entry">${svg('registrar')}<span><strong class="serif">Registrar o dia</strong><small>${fmtDateBR(todayISO())}, presença, atividades e observações</small></span></button>`:''}
         <div class="docs no-print">
           <button id="btn-monthly-report">${svg('mes')}<span>Relatório mensal</span></button>
           <button id="btn-pedagogico-report">${svg('livro')}<span>Relatório do bimestre</span></button>
           <button id="btn-frequencia-report">${svg('grafico')}<span>Frequência</span></button>
+          <button id="btn-caderno-seduc">${svg('livro')}<span>Caderno SEDUC</span></button>
           ${canEdit?`<button id="btn-pei">${svg('pei')}<span>Gerar PEI</span></button>`:''}
         </div>
         <div class="cal-plus-list">
@@ -2869,6 +2870,131 @@ function renderFrequenciaReport(student){
       <div style="font-size:11px; color:var(--dim); margin-top:10px;">Frequência = presenças ÷ dias letivos registrados. Feriados, pontos facultativos e conselhos de classe não contam como falta nem como presença.</div>
     </div>
   `;
+}
+
+
+const CAD_COM = [['oral','Linguagem oral'],['gestos','Gestos'],['olhar','Olhar'],['vocal','Vocalizações'],['caa','Comunicação Alternativa'],['libras','Libras']];
+const CAD_TEX = [['solidos','Sólidos'],['pastosos','Pastosos'],['liquidos','Líquidos'],['seletividade','Seletividade alimentar']];
+const CAD_FUN = [['ajuda','Solicitar ajuda de forma funcional'],['escolhas','Fazer escolhas'],['desconforto','Comunicar desconforto'],['mediacao','Aceitar mediação com redução progressiva do apoio']];
+function cadTextoDia(e){
+  if(!e.presente){
+    const t = e.tipoFalta||'';
+    if(t==='feriado') return 'Feriado, não teve aula.';
+    if(t==='facultativo') return 'Ponto facultativo, não teve aula.';
+    if(t==='conselho') return 'Conselho de classe, não teve aula.';
+    if(t==='atestado') return 'Aluno(a) faltou aula. Apresentou atestado'+(e.motivoFalta?' ('+e.motivoFalta+')':'')+'.';
+    if(t==='justificada') return 'Aluno(a) faltou aula. Falta justificada'+(e.motivoFalta?' ('+e.motivoFalta+')':'')+'.';
+    return 'Aluno(a) faltou aula.';
+  }
+  const txt = (e.desenvolvimento||'').trim() || (e.atividades||'').trim();
+  return 'Aluno(a) presente. ' + txt;
+}
+function renderCadernoSeduc(student){
+  const c = student.caderno || {};
+  const [start,end] = bimestreRange(uiState.bimYear, uiState.bim);
+  const entries = (appData.entries[student.id]||[]).filter(e=> e.data>=start && e.data<=end).sort((a,b)=> a.data<b.data?-1:1);
+  const cidCodigos = (student.cids && student.cids.length) ? student.cids : (student.cid?[student.cid]:[]);
+  const diagAuto = cidCodigos.map(x=>{ const f=CID_LIST.find(y=>y.codigo===x); return f?`CID ${f.codigo} - ${f.legenda}`:`CID ${x}`; }).join('; ');
+  const v = (k,def)=> esc(c[k]!=null ? c[k] : (def||''));
+  const ta = (k,def)=> `<textarea class="hand" data-cad="${k}" rows="2" ${''}>${v(k,def)}</textarea>`;
+  const inp = (k,def,w)=> `<input class="hand" data-cad="${k}" value="${v(k,def)}" style="width:${w||'60%'};">`;
+  const cb = (grp,key,label)=> `<label class="cad-opt"><input type="checkbox" data-cadcb="${grp}.${key}" ${c[grp+'.'+key]?'checked':''}>${label}</label>`;
+  const radio = (grp,key,label)=> `<label class="cad-opt"><input type="checkbox" data-cadrad="${grp}" data-cadval="${key}" ${c[grp]===key?'checked':''}>${label}</label>`;
+  const gov = `<div class="cad-gov"><b>Governo de Mato Grosso</b><br>SECRETARIA DE ESTADO DE EDUCAÇÃO</div>`;
+  const nomeHand = `<div class="cad-cab-aluno hand">${esc(student.nome)}</div>`;
+
+  const capa = `<div class="cad-sheet" style="text-align:center; padding-top:90px; padding-bottom:90px;">
+      ${gov}
+      <div style="height:120px;"></div>
+      <div style="font-size:36px; font-weight:800; color:#d9534f !important;">CADERNO DE CAMPO</div>
+      <div style="font-size:24px; font-weight:800; color:#2a9bc4 !important; margin-top:6px;">Assistente da Educação Especial</div>
+      <div style="height:110px;"></div>
+      <div style="text-align:left; max-width:520px; margin:0 auto;">
+        <div class="cad-idx"><span style="color:#2a6d9b !important; font-size:15px; white-space:nowrap;">Unidade Escolar:</span>${inp('capaEscola', student.escola, '100%')}</div>
+        <div class="cad-idx"><span style="color:#2a6d9b !important; font-size:15px; white-space:nowrap;">Assistente:</span>${inp('capaAssistente', (appData.currentUserNome||''), '100%')}</div>
+        <div class="cad-idx"><span style="font-size:15px;">&nbsp;</span>${inp('capaAluno', student.nome, '100%')}</div>
+      </div>
+    </div>`;
+
+  const ident = `<div class="cad-sheet">
+      ${gov}
+      <div class="cad-h1">Identificação do(a) estudante:</div>
+      ${nomeHand}
+      <div class="cad-lbl cad-idx">Data de Nascimento: ${inp('nasc','', '200px')}</div>
+      <div class="cad-lbl cad-idx">Ano e Turma: ${inp('turma', student.serie, '200px')}</div>
+      <div class="cad-lbl cad-idx">Turno: ${inp('turno','', '260px')}</div>
+      <div class="cad-lbl cad-idx">Período de Acompanhamento: ${inp('perIni', fmtDateBR(start), '120px')} a ${inp('perFim', fmtDateBR(end), '120px')}</div>
+
+      <div class="cad-h1" style="margin-top:34px;">Informações básicas do(a) estudante:</div>
+      <div class="cad-obs"><b>Observação:</b> Preenchimento inicial com apoio da equipe pedagógica/AEE e atualizar sempre que necessário.</div>
+
+      <div class="cad-h2">2.1 Diagnóstico e informações educacionais:</div>
+      <div class="cad-lbl">• Diagnóstico (quando informado à escola):</div>
+      ${ta('diag', diagAuto)}
+      <div class="cad-lbl">• Observações relevantes do diagnóstico para o contexto escolar:</div>
+      ${ta('obsDiag')}
+
+      <div class="cad-h2">• 2.2 Forma principal de comunicação:</div>
+      <div>${CAD_COM.map(([k,l])=>cb('com',k,l)).join('')}${cb('com','outra','Outra:')}</div>
+      ${ta('comOutra')}
+      <div class="cad-lbl">• O que o estudante costuma comunicar com mais frequência?</div>
+      ${ta('comFreq')}
+
+      <div class="cad-h2">• 2.3 Alimentação – informações importantes:</div>
+      <div class="cad-lbl">Forma de alimentação:</div>
+      <div>${radio('alim','independente','Independente')}${radio('alim','parcial','Apoio parcial')}${radio('alim','total','Apoio total')}</div>
+      <div class="cad-lbl">Texturas aceitas:</div>
+      <div>${CAD_TEX.map(([k,l])=>cb('tex',k,l)).join('')}</div>
+
+      <div class="cad-h2" style="margin-top:22px;">• Comunicação funcional e autonomia social:</div>
+      <div>${CAD_FUN.map(([k,l])=>cb('fun',k,l)).join('<br>')}<br>${cb('fun','outros','Outro(s):')}</div>
+      ${ta('funOutros')}
+
+      <div class="cad-h2">• 3.3 Estratégias combinadas para alcançar os objetivos:</div>
+      ${ta('estrategias')}
+
+      <div class="cad-h2">3.4 Indicadores de progresso (como saber que está avançando)</div>
+      <div class="cad-obs">Exemplo 1:<br>Nível de apoio necessário: O estudante precisa de menos ajuda para realizar a mesma atividade?</div>
+      <div class="cad-lbl"><b>Registro do Progresso:</b></div>
+      ${ta('progresso')}
+    </div>`;
+
+  const enc = `<div class="cad-sheet">
+      ${gov}
+      <div class="cad-h1">Encaminhamentos e Articulação</div>
+      <div class="cad-obs"><b>Observação:</b> Relatar as possíveis articulações entre profissionais que precisam ser realizadas para melhorar o desempenho do(a) estudante.</div>
+      ${ta('encaminhamentos')}
+    </div>`;
+
+  const dias = entries.map((e,i)=>{
+    const rot = ((i%3)-1)*0.35;
+    return `<div class="cad-dia" style="transform:rotate(${rot}deg);">
+      <div class="cad-dia-data hand">${fmtDateBR(e.data).slice(0,6)+e.data.slice(2,4)}</div>
+      <div class="hand cad-dia-txt" style="white-space:pre-wrap; background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 32px, #8a8a8a 32px, #8a8a8a 33px); background-size:100% 34px;">${esc(cadTextoDia(e))}</div>
+    </div>`;
+  }).join('');
+  const obs = `<div class="cad-sheet">
+      ${gov}
+      ${nomeHand}
+      <div style="display:flex; justify-content:space-between; font-size:15px; margin:8px 0 10px;"><b>Observações Finais do Dia</b><span class="no-print" style="color:#777 !important; font-size:12px;">${uiState.bim}º bimestre ${uiState.bimYear}</span></div>
+      ${dias || '<div style="font-size:13px; font-style:italic; color:#777 !important;">Nenhum registro neste bimestre.</div>'}
+    </div>`;
+
+  return `
+    <div class="card printable-area caderno-seduc">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+        <button class="btn" id="btn-back-calendar-p">← Voltar ao calendário</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button class="cal-nav" id="bim-prev">‹</button>
+          <span style="font-size:13px; font-weight:700; color:#B8860B;">${uiState.bim}º Bimestre ${uiState.bimYear}</span>
+          <button class="cal-nav" id="bim-next">›</button>
+          <button class="btn btn-gold" id="btn-save-caderno">💾 Salvar</button>
+          <button class="btn btn-gold" id="btn-print-caderno">🖨 Imprimir</button>
+        </div>
+      </div>
+      <div class="ai-disclaimer no-print">⚙️ <span>Modelo oficial de Caderno de Campo da SEDUC/MT. As "Observações Finais do Dia" são preenchidas sozinhas a partir dos registros diários do bimestre. Os demais campos são editáveis e ficam salvos no aluno.</span></div>
+      ${capa}${ident}${enc}${obs}
+    </div>`;
 }
 
 function renderPedagogicoReport(student){
@@ -4043,6 +4169,31 @@ function wireAppListeners(selected, canEdit, isDev){
   document.getElementById('btn-pedagogico-report')?.addEventListener('click', ()=>{ uiState.view='pedagogico'; renderApp(); });
   document.getElementById('btn-frequencia-report')?.addEventListener('click', ()=>{ uiState.view='frequencia'; renderApp(); });
   document.getElementById('btn-print-frequencia')?.addEventListener('click', ()=> imprimirComClones());
+  document.getElementById('btn-caderno-seduc')?.addEventListener('click', ()=>{ uiState.view='caderno'; renderApp(); });
+  if(selected && uiState.view==='caderno'){
+    const lerCaderno = ()=>{
+      const c = selected.caderno = selected.caderno || {};
+      document.querySelectorAll('[data-cad]').forEach(el=>{ c[el.dataset.cad] = el.value; });
+      document.querySelectorAll('[data-cadcb]').forEach(el=>{ c[el.dataset.cadcb] = el.checked; });
+      const rads = {};
+      document.querySelectorAll('[data-cadrad]').forEach(el=>{ if(el.checked) rads[el.dataset.cadrad] = el.dataset.cadval; else if(!(el.dataset.cadrad in rads)) rads[el.dataset.cadrad] = ''; });
+      Object.keys(rads).forEach(k=>{ c[k] = rads[k]; });
+    };
+    document.querySelectorAll('[data-cadrad]').forEach(el=>{
+      el.addEventListener('change', ()=>{
+        if(el.checked) document.querySelectorAll('[data-cadrad="'+el.dataset.cadrad+'"]').forEach(o=>{ if(o!==el) o.checked=false; });
+      });
+    });
+    document.querySelectorAll('textarea.hand').forEach(t=>{
+      const auto = ()=>{ t.style.height='auto'; t.style.height=Math.max(68, t.scrollHeight)+'px'; };
+      auto(); t.addEventListener('input', auto);
+    });
+    const form = document.querySelector('.caderno-seduc');
+    form.addEventListener('change', ()=>{ lerCaderno(); persist(); });
+    form.addEventListener('input', (e)=>{ if(e.target.matches('[data-cad]')){ lerCaderno(); persist(); } });
+    document.getElementById('btn-save-caderno')?.addEventListener('click', async ()=>{ lerCaderno(); await persistImmediate(); alert('Caderno de campo salvo.'); });
+    document.getElementById('btn-print-caderno')?.addEventListener('click', ()=>{ lerCaderno(); persist(); imprimirComClones(); });
+  }
   document.getElementById('btn-pei')?.addEventListener('click', ()=>{ uiState.view='pei'; renderApp(); });
   document.getElementById('btn-back-pei')?.addEventListener('click', ()=>{ uiState.view='ficha'; renderApp(); });
   document.getElementById('btn-print-pei')?.addEventListener('click', ()=> imprimirComClones());
@@ -4836,7 +4987,7 @@ function prepararClonesImpressao(){
     if(!ta.value || !ta.value.trim()) return;
     const cs = getComputedStyle(ta);
     const div = document.createElement('div');
-    div.className = 'print-clone';
+    div.className = 'print-clone' + (ta.classList.contains('hand') ? ' hand' : '');
     div.textContent = ta.value;
     div.style.fontFamily = cs.fontFamily;
     div.style.fontSize = cs.fontSize;
