@@ -3034,7 +3034,7 @@ function renderCadernoSeduc(student){
     for(let i=0;i<CAD_LINHAS_REG;i++){
       const l = corpo[i];
       const rr = cadRand(pi*131+i*17+5)();
-      rows.push(`<div class="cad-linha hand" style="transform:rotate(${((rr-.5)*0.5).toFixed(2)}deg);">${l ? maoHTML(l.txt, pi*40+i+1) : ''}</div>`);
+      rows.push(`<div class="cad-linha hand">${l ? maoHTML(l.txt, pi*40+i+1) : ''}</div>`);
     }
     return `<div class="cad-sheet cad-obs-page">
       ${gov}
@@ -4262,9 +4262,12 @@ function wireAppListeners(selected, canEdit, isDev){
     document.querySelectorAll('textarea.cad-1l').forEach(t=>t.addEventListener('keydown', e=>{ if(e.key==='Enter') e.preventDefault(); }));
     const raiz = document.querySelector('.caderno-seduc');
     const ajustarZoom = ()=>{
-      const z = Math.min(1, Math.max(0.3, (raiz.clientWidth-24)/700));
-      document.querySelectorAll('.cad-obs-page').forEach(p=>{ p.style.zoom = z; });
+      if(!document.body.contains(raiz)) return;
+      const z = Math.min(1, Math.max(0.25, (raiz.clientWidth-28)/680));
+      document.querySelectorAll('.caderno-seduc .cad-sheet').forEach(p=>{ p.style.zoom = z; });
     };
+    if(window.__cadZoomFn) window.removeEventListener('resize', window.__cadZoomFn);
+    window.__cadZoomFn = ajustarZoom; window.addEventListener('resize', ajustarZoom);
     ajustarZoom();
     raiz.addEventListener('change', ()=>{ lerCaderno(); persist(); });
     raiz.addEventListener('input', (e)=>{ if(e.target.matches('[data-cad]')){ lerCaderno(); persist(); } });
